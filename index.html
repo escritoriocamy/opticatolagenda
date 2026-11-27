@@ -491,7 +491,7 @@ header{position:relative;overflow:hidden}
           <div class="pcell">
             <div class="pname">Convenio Óptica Tol</div>
             <div class="pprice"><span class="pcur">$</span>1.800</div>
-            <div class="pnote">+ OCT: $3.000</div>
+            <div class="pnote">Con OCT: $3.000 en total</div>
           </div>
           <div class="pcell">
             <div class="pname">Convenio Óptica Tol Empresarial</div>
@@ -505,17 +505,17 @@ header{position:relative;overflow:hidden}
           <div class="pcell">
             <div class="pname">Particular — Asistencia Privada</div>
             <div class="pprice"><span class="pcur">$</span>3.000</div>
-            <div class="pnote">+ OCT: $4.500</div>
+            <div class="pnote">Con OCT: $4.500 en total</div>
           </div>
           <div class="pcell">
             <div class="pname">Particular — Asistencia Pública</div>
             <div class="pprice"><span class="pcur">$</span>2.000</div>
-            <div class="pnote">+ OCT: $3.500</div>
+            <div class="pnote">Con OCT: $3.500 en total</div>
           </div>
           <div class="pcell">
             <div class="pname">Particular — Socios ANDA</div>
             <div class="pprice"><span class="pcur">$</span>2.700</div>
-            <div class="pnote">+ OCT: $4.200</div>
+            <div class="pnote">Con OCT: $4.200 en total</div>
           </div>
         </div>
       </div>
@@ -898,7 +898,14 @@ header{position:relative;overflow:hidden}
       texto = servicioSelect.value;
     }
     if (octPlusCheck.checked && servicioSelect.value !== 'OCT') {
-      texto += ' + OCT (' + fmtPesos(octPrecioActual()) + ')';
+      // En las tarifas con precio "con OCT", ese precio ya es el total
+      // (consulta + OCT), no algo que se suma a la consulta.
+      const c = tieneTarifas(servicioSelect.value) ? tarifaActual() : null;
+      if (c && c.oct) {
+        texto = servicioSelect.value + ' — ' + c.nombre + ' + OCT (' + fmtPesos(c.oct) + ' en total)';
+      } else {
+        texto += ' + OCT (' + fmtPesos(octPrecioActual()) + ')';
+      }
     }
     state.servicio = texto;
   }
@@ -909,7 +916,10 @@ header{position:relative;overflow:hidden}
       octPlusCheck.checked = false;
     } else {
       octPlusWrap.style.display = 'flex';
-      octPlusLabel.textContent = 'Agregar OCT como estudio plus (' + fmtPesos(octPrecioActual()) + ')';
+      const c = tieneTarifas(servicioSelect.value) ? tarifaActual() : null;
+      octPlusLabel.textContent = (c && c.oct)
+        ? 'Agregar OCT como estudio plus (total consulta + OCT: ' + fmtPesos(c.oct) + ')'
+        : 'Agregar OCT como estudio plus (' + fmtPesos(octPrecioActual()) + ')';
     }
     actualizarServicioFinal();
   }

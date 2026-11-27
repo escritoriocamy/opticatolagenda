@@ -677,9 +677,15 @@
   }
   function convenioDe(texto) {
     const m = /^.+? — (.+?) \(\$/.exec(texto || '');
-    return m ? m[1].trim() : '';
+    return m ? m[1].replace(/\s*\+ OCT$/, '').trim() : '';
   }
+  // Precio de cada tarifa → su precio "con OCT", que ya es el total.
+  // Las reservas viejas guardaban "($3.000) + OCT ($4.500)": eso son $4.500, no $7.500.
+  const OCT_TOTAL_DE = { 1800: 3000, 3000: 4500, 2000: 3500, 2700: 4200 };
   function importeDe(texto) {
+    const num = n => parseInt(String(n).replace(/\./g, ''), 10) || 0;
+    const viejo = /\(\$\s?([\d.]+)\) \+ OCT \(\$\s?([\d.]+)\)/.exec(texto || '');
+    if (viejo && OCT_TOTAL_DE[num(viejo[1])] === num(viejo[2])) return num(viejo[2]);
     let total = 0;
     (texto || '').replace(/\$\s?([\d.]+)/g, (_, n) => { total += parseInt(n.replace(/\./g, ''), 10) || 0; });
     return total;
